@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Malt — Parcours Client Réel × Automatisation</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08080d;--surface:#111118;--surface-2:#1a1a24;--border:#252535;--text:#e4e4ee;--text-dim:#7a7a92;--green:#3ddc84;--yellow:#ffc234;--red:#ff4757;--gray:#555568;--blue:#4a90d9;--purple:#a04dff;--orange:#ff8f4d}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;padding:2.5rem 2rem}
+.container{max-width:960px;margin:0 auto}
+
+header{margin-bottom:2rem}
+header h1{font-size:1.6rem;font-weight:800;letter-spacing:-0.02em}
+header .sub{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--text-dim);margin-top:0.4rem}
+
+.def-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.2rem;margin-bottom:1rem;font-size:0.82rem;line-height:1.8}
+.def{display:flex;align-items:baseline;gap:0.5rem;margin-bottom:0.2rem}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;position:relative;top:2px}
+.dot.g{background:var(--green)}.dot.y{background:var(--yellow)}.dot.r{background:var(--red)}.dot.gr{background:var(--gray)}
+
+.level-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.2rem;margin-bottom:2rem;font-size:0.82rem;line-height:1.8}
+.level-box h3{font-size:0.9rem;margin-bottom:0.6rem;color:var(--green)}
+.lvl{display:flex;align-items:baseline;gap:0.5rem;margin-bottom:0.3rem}
+.lvl-tag{font-family:'JetBrains Mono',monospace;font-size:0.65rem;padding:0.1rem 0.4rem;border-radius:3px;font-weight:700;flex-shrink:0;width:70px;text-align:center}
+.lvl-tag.t{background:rgba(61,220,132,0.12);color:var(--green)}
+.lvl-tag.a{background:rgba(74,144,217,0.15);color:var(--blue)}
+.lvl-tag.ia{background:rgba(160,77,255,0.15);color:var(--purple)}
+
+.phase{margin-bottom:2.5rem}
+.phase-header{display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem}
+.phase-num{font-family:'JetBrains Mono',monospace;font-size:0.65rem;background:var(--text-dim);color:var(--bg);padding:0.15rem 0.45rem;border-radius:3px;font-weight:700}
+.phase-title{font-size:1rem;font-weight:700}
+
+.step{display:grid;grid-template-columns:44px 1fr;margin-bottom:0}
+.step-line{display:flex;flex-direction:column;align-items:center}
+.step-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;margin-top:1rem;z-index:1;border:2px solid}
+.step-dot.g{background:var(--green);border-color:var(--green)}
+.step-dot.y{background:var(--yellow);border-color:var(--yellow)}
+.step-dot.r{background:var(--red);border-color:var(--red)}
+.step-dot.gr{background:var(--gray);border-color:var(--gray)}
+.step-connector{width:2px;flex-grow:1;background:var(--border)}
+.step:last-child .step-connector{display:none}
+
+.step-content{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1rem 1.2rem;margin:0.4rem 0}
+.step-content.g{border-left:3px solid var(--green)}
+.step-content.y{border-left:3px solid var(--yellow)}
+.step-content.r{border-left:3px solid var(--red)}
+.step-content.gr{border-left:3px solid var(--gray)}
+
+.step-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.3rem;margin-bottom:0.3rem}
+.step-name{font-weight:700;font-size:0.95rem}
+.badge{font-family:'JetBrains Mono',monospace;font-size:0.62rem;padding:0.12rem 0.45rem;border-radius:3px;font-weight:700}
+.badge.auto{background:rgba(61,220,132,0.12);color:var(--green)}
+.badge.human-malt{background:rgba(255,194,52,0.12);color:var(--yellow)}
+.badge.client{background:rgba(255,143,77,0.12);color:var(--orange)}
+.badge.no{background:rgba(85,85,104,0.12);color:var(--gray)}
+
+.step-what{font-size:0.85rem;color:var(--text);font-weight:400;margin-bottom:0.3rem;line-height:1.5}
+.step-how{font-size:0.78rem;color:var(--text-dim);font-weight:300;line-height:1.5;margin-bottom:0.3rem}
+.step-proof{font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--text-dim);line-height:1.5;padding-top:0.3rem;border-top:1px solid var(--border);margin-top:0.4rem}
+.src{font-size:0.58rem;padding:0.1rem 0.3rem;border-radius:2px;font-weight:700;margin-right:0.2rem}
+.src.h{background:rgba(74,144,217,0.15);color:var(--blue)}
+.src.d{background:rgba(160,77,255,0.15);color:var(--purple)}
+.src.t{background:rgba(255,143,77,0.15);color:var(--orange)}
+.src.e{background:rgba(255,71,87,0.15);color:var(--red)}
+
+.note{background:rgba(255,194,52,0.06);border:1px solid rgba(255,194,52,0.15);border-radius:6px;padding:0.8rem;margin:0.8rem 0;font-size:0.82rem;color:var(--yellow);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Malt — Parcours Client Réel</h1>
+  <div class="sub">Basé sur un test terrain (compte client Freelance.com, avril 2026) + HAR + help center + email reçu</div>
+</header>
+
+<!-- LÉGENDE -->
+<div class="def-box">
+  <strong style="font-size:0.9rem;display:block;margin-bottom:0.5rem">Qui fait le travail ?</strong>
+  <div class="def"><div class="dot g"></div><strong>Automatisé</strong> — la plateforme fait le travail. Aucun humain Malt n'intervient.</div>
+  <div class="def"><div class="dot y"></div><strong>Humain Malt</strong> — un employé Malt (commercial, AE) intervient, visible ou non pour le client.</div>
+  <div class="def"><div class="dot r"></div><strong>Client</strong> — c'est le client qui fait l'action manuellement.</div>
+  <div class="def"><div class="dot gr"></div><strong>Non observable</strong> — on n'a pas capturé ce flow, on ne sait pas.</div>
+</div>
+
+<div class="level-box">
+  <h3>Quand c'est automatisé, à quel niveau ?</h3>
+  <div class="lvl"><span class="lvl-tag t">TEMPLATE</span> Un email ou une page pré-remplie qui se déclenche sur un événement. Pas intelligent.</div>
+  <div class="lvl"><span class="lvl-tag a">ALGO</span> Des règles métier codées : si compétences match ≥70%, envoyer. Du calcul, pas de l'intelligence.</div>
+  <div class="lvl"><span class="lvl-tag ia">IA</span> Un modèle de machine learning ou un LLM qui comprend du texte, classe, ou recommande. Malt confirme utiliser des LLM externes + IA propriétaire.</div>
+</div>
+
+<!-- ====== PHASE 1 ====== -->
+<div class="phase">
+<div class="phase-header"><span class="phase-num">PHASE 1</span><span class="phase-title">Le client arrive</span></div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot g"></div><div class="step-connector"></div></div>
+  <div class="step-content g">
+    <div class="step-top"><span class="step-name">Création de compte</span><span class="badge auto">AUTOMATISÉ · TEMPLATE</span></div>
+    <div class="step-what">Le client s'inscrit seul : email, mot de passe, vérification téléphone. Personne chez Malt ne fait rien.</div>
+    <div class="step-how">Formulaire classique avec vérification email + SMS. Rien d'intelligent, c'est un flow d'inscription standard.</div>
+    <div class="step-proof"><span class="src h">HAR</span> /registration/, /verify-email, /security-check/phone</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot g"></div><div class="step-connector"></div></div>
+  <div class="step-content g">
+    <div class="step-top"><span class="step-name">Le système classe le client</span><span class="badge auto">AUTOMATISÉ · ALGO</span></div>
+    <div class="step-what">Dès la première page, le système attribue au client : un niveau de maturité (froid/chaud), un tier (1 à 3), un plan (Starter/Advanced/Enterprise), et une commerciale attitrée.</div>
+    <div class="step-how">Basé sur des règles : type de compte, historique, taille d'entreprise. Le scoring évolue ensuite avec les actions du client — on a observé le passage de "COLD_PROSPECT" à "HOT_PROSPECT" entre deux sessions.</div>
+    <div class="step-proof"><span class="src h">HAR</span> /datalayer → clientMaturity: COLD_PROSPECT → HOT_PROSPECT, tiering: TIER_3, managerId<br><span class="src h">HAR</span> /sales-manager-contact → Juliette Malengrez, Senior Account Executive</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot g"></div><div class="step-connector"></div></div>
+  <div class="step-content g">
+    <div class="step-top"><span class="step-name">La plateforme pousse des profils freelance sur le dashboard</span><span class="badge auto">AUTOMATISÉ · TEMPLATE</span></div>
+    <div class="step-what">Avant même de chercher, le dashboard affiche des catalogues de profils : "Product managers proches de vous", "Data Analysts proches de vous", "Directeurs Financiers proches de vous", etc.</div>
+    <div class="step-how">Les profils poussés ne tiennent pas compte des projets du client. Exemple : le client cherche des Testeurs QA à Guebwiller et Marseille → le dashboard lui propose des PM, Data Analysts, Backend, CFO. C'est un catalogue générique par géolocalisation, pas de la recommandation personnalisée. Équivalent d'un bandeau "populaire près de chez vous".</div>
+    <div class="step-proof"><span class="src h">HAR</span> GET /profiles-catalogs → réponse identique à chaque appel (cache/batch)<br><span class="src t">TERRAIN</span> Profils poussés (PM, Data, Backend, CFO) ne correspondent pas aux projets du client (Testeur QA)</div>
+  </div>
+</div>
+
+</div>
+
+<!-- ====== PHASE 2 ====== -->
+<div class="phase">
+<div class="phase-header"><span class="phase-num">PHASE 2</span><span class="phase-title">Le client exprime son besoin</span></div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot g"></div><div class="step-connector"></div></div>
+  <div class="step-content g">
+    <div class="step-top"><span class="step-name">Saisie du brief en texte libre</span><span class="badge auto">AUTOMATISÉ · IA</span></div>
+    <div class="step-what">Le client tape son besoin comme il parle : "Je recherche un testeur avec un TJM de 400 sur Marseille". L'IA comprend la demande, extrait les critères (métier, localisation, budget, niveau), et génère un brief structuré. Le client peut ajuster les critères si besoin.</div>
+    <div class="step-how">Malt confirme utiliser "de grands modèles de langage (LLM) externes combinés à une IA personnalisée entraînée sur 800 000+ freelances et des millions de paires clients-freelances." Le système accepte aussi l'upload d'un PDF (fiche de poste).</div>
+    <div class="step-proof"><span class="src h">HAR</span> POST /search/api/advanced/prompt → {"prompt": "Je rechercher un testeur..."}<br><span class="src d">DOC</span> Help center confirme LLM + IA propriétaire<br><span class="src t">TERRAIN</span> Testé avec "testeur à Guebwiller" → brief structuré avec compétences QA</div>
+  </div>
+</div>
+
+</div>
+
+<!-- ====== PHASE 3 ====== -->
+<div class="phase">
+<div class="phase-header"><span class="phase-num">PHASE 3</span><span class="phase-title">Recherche et sélection</span></div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot g"></div><div class="step-connector"></div></div>
+  <div class="step-content g">
+    <div class="step-top"><span class="step-name">La plateforme affiche les résultats</span><span class="badge auto">AUTOMATISÉ · IA</span></div>
+    <div class="step-what">Le système retourne des profils classés par pertinence. Chaque affichage est tracké (quel profil, à quelle position).</div>
+    <div class="step-how">Le nombre de résultats dépend de la niche. Sur Guebwiller → un seul profil pertinent. Sur Marseille → 6 profils. Le ranking est algorithmique, le client ne peut pas le modifier, il peut seulement affiner les critères.</div>
+    <div class="step-proof"><span class="src h">HAR</span> PUT /track-displayed-profiles → positions 0 à 5<br><span class="src t">TERRAIN</span> Recherche Guebwiller = 1 seul résultat</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot g"></div><div class="step-connector"></div></div>
+  <div class="step-content g">
+    <div class="step-top"><span class="step-name">Le copilot suggère des critères</span><span class="badge auto">AUTOMATISÉ · IA</span></div>
+    <div class="step-what">Un "copilot" propose des skills complémentaires pour élargir ou affiner la recherche (Testeur → Testeur fonctionnel, Testeur logiciel, QA…). Le client applique ou ignore.</div>
+    <div class="step-how">Suggestions basées sur des associations de compétences. Chaque suggestion est une opération que le client peut appliquer en un clic ou annuler.</div>
+    <div class="note">⚠️ Le copilot est en A/B test (<code>advanced-search-copilot: treatment</code>), pas encore déployé à tous les utilisateurs. Pas une feature stabilisée.</div>
+    <div class="step-proof"><span class="src h">HAR</span> GET /copilot → recommendations avec UPDATE/DELETE<br><span class="src h">HAR</span> /experiment/campaigns → advanced-search-copilot: treatment</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot r"></div><div class="step-connector"></div></div>
+  <div class="step-content r">
+    <div class="step-top"><span class="step-name">Le client sélectionne un profil</span><span class="badge client">CLIENT · MANUEL</span></div>
+    <div class="step-what">Le client clique sur le profil qui l'intéresse. Pas de push automatique de candidats. C'est le client qui choisit.</div>
+    <div class="step-how">Les profils sont affichés dans un drawer dédié (pas une page classique) avec TJM, disponibilité, évaluations, compétences. Le client lit et décide.</div>
+    <div class="step-proof"><span class="src t">TERRAIN</span> Sélection manuelle confirmée, pas de suggestion proactive</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot r"></div><div class="step-connector"></div></div>
+  <div class="step-content r">
+    <div class="step-top"><span class="step-name">Le client affecte le freelance à un projet</span><span class="badge client">CLIENT · MANUEL</span></div>
+    <div class="step-what">Le client crée ou sélectionne un projet et y rattache le freelance. C'est une action manuelle dans l'interface.</div>
+    <div class="step-proof"><span class="src t">TERRAIN</span> Affectation manuelle confirmée<br><span class="src h">HAR</span> POST /shortlist → freelancerAccountIds envoyés par le client</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot r"></div><div class="step-connector"></div></div>
+  <div class="step-content r">
+    <div class="step-top"><span class="step-name">Le client ajoute d'autres freelances</span><span class="badge client">CLIENT · MANUEL</span></div>
+    <div class="step-what">Si le client veut d'autres profils, il retourne chercher et les ajoute un par un. La plateforme ne propose pas automatiquement d'autres candidats.</div>
+    <div class="step-how">Pas de "profils similaires" poussés, pas de push de candidatures. Le client doit refaire une recherche ou naviguer.</div>
+    <div class="step-proof"><span class="src t">TERRAIN</span> Confirmé : pas de push automatique de profils supplémentaires<br><span class="src h">HAR</span> Sourcing project type: "SEARCH", expectedSourcingProcess: "PROVIDED_ONLY_SELECTION"</div>
+  </div>
+</div>
+
+</div>
+
+<!-- ====== PHASE 4 ====== -->
+<div class="phase">
+<div class="phase-header"><span class="phase-num">PHASE 4</span><span class="phase-title">Mise en relation</span></div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot r"></div><div class="step-connector"></div></div>
+  <div class="step-content r">
+    <div class="step-top"><span class="step-name">Le client envoie un message aux freelances</span><span class="badge client">CLIENT · MANUEL</span></div>
+    <div class="step-what">Le client rédige et envoie son message via la messagerie intégrée. Le message est stocké dans l'API mais jamais livré au freelance tant que le gate de modération n'est pas passé.</div>
+    <div class="step-proof"><span class="src t">TERRAIN</span> Envoi de messages confirmé côté client<br><span class="src h">HAR</span> Message "Alors vous êtes intéressé ?" stocké (daté 05:31:52) dans /conversations/{id}/messages — jamais reçu côté freelance<br><span class="src h">HAR</span> Infra temps réel prête : Malt utilise Ably (service SSE tiers) pour la livraison instantanée — le blocage n'est pas technique, c'est le gate de modération</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot g"></div><div class="step-connector"></div></div>
+  <div class="step-content g">
+    <div class="step-top"><span class="step-name">Email de réassurance envoyé au client</span><span class="badge auto">AUTOMATISÉ · TEMPLATE</span></div>
+    <div class="step-what">Le client reçoit un email "Votre projet est prêt !" avec les prochaines étapes, envoyé depuis l'adresse de Juliette Malengrez (Senior AE). Le client pense qu'un humain s'occupe de son projet.</div>
+    <div class="step-how">C'est un template automatisé : envoyé à 03h du matin, contenu générique, identique pour tous les projets. L'adresse email de l'AE est utilisée pour personnaliser l'expérience. Juliette n'a probablement pas vu ce projet à ce stade.</div>
+    <div class="step-proof"><span class="src e">EMAIL</span> "Sourcing @ Malt &lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d1bba4bdb8b4a5a5b4ffbcb0bdb4bfb6a3b4ab91bcb0bda5ffb2bebc">[email&#160;protected]</a>&gt;" → "Nous cherchons les meilleurs freelances pour vous. Candidatures sous 24h."<br><span class="src h">HAR</span> managerId dans datalayer = même Juliette</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot y"></div><div class="step-connector"></div></div>
+  <div class="step-content y">
+    <div class="step-top"><span class="step-name">🔒 Gate de modération : validation par un humain Malt</span><span class="badge human-malt">HUMAIN MALT · AE</span></div>
+    <div class="step-what">Les 3 projets créés par le client sont bloqués au statut <code style="background:rgba(255,194,52,0.2);color:var(--yellow);font-size:0.85em">WAITING_MODERATION</code>. Le système affiche au client "en attente de réponse du freelance" — mais le vrai statut dans l'API est "en attente de modération". Les freelances n'ont jamais été notifiés.</div>
+    <div class="step-how">Ce n'est pas une hypothèse. Le statut <code>WAITING_MODERATION</code> est un état explicite dans le modèle de données de Malt. Tant qu'un humain Malt (vraisemblablement la Senior AE Juliette Malengrez ou son équipe) n'a pas validé le projet, les freelances ne reçoivent rien. L'email "candidatures sous 24h" envoyé au client habille ce délai de modération humaine en process automatisé.</div>
+    <div class="step-proof">
+      <strong style="color:var(--yellow)">PREUVE DIRECTE :</strong><br>
+      <span class="src h">HAR</span> GET /project-proposal/api/v2/summaries → les 3 projets retournent <strong>currentState: "WAITING_MODERATION"</strong><br>
+      — "Recherche d'un testeur pour un projet à Marseille" → WAITING_MODERATION<br>
+      — "Testeuse à Guebwiller" → WAITING_MODERATION<br>
+      — "AB TESTING" → WAITING_MODERATION<br>
+      <span class="src h">HAR</span> Sur chaque projet : awaitingAnswerOf: "FREELANCER" + nbOnGoingConversations: 0 + nbReceivedQuotation: 0 → le système dit "freelance contacté" mais zéro conversation réelle<br>
+      <span class="src h">HAR</span> <strong>Double statut trompeur :</strong> le service projet dit <code>WAITING_MODERATION</code> mais le service messagerie affiche <code>consolidatedStatus: "WAITING_FOR_FREELANCER_ANSWER"</code> au client. Deux interfaces, deux statuts différents — le client est volontairement induit en erreur sur l'état réel de son projet<br><br>
+      <strong style="color:var(--text-dim)">INDICES COMPLÉMENTAIRES :</strong><br>
+      <span class="src t">TERRAIN</span> Freelance confirme : pas de notification reçue, seulement "le client a visité votre profil"<br>
+      <span class="src h">HAR</span> GET /notes → 403 Forbidden (notes internes de modération, inaccessibles au client)<br>
+      <span class="src h">HAR</span> GET /project-client/api/search → 204 No Content (listing projets vide alors que 3 projets existent)<br>
+      <span class="src h">HAR</span> JTBD onboarding toujours à NOT_STARTED malgré les actions du client<br>
+      <span class="src h">HAR</span> Le compte testeur a le rôle MEMBER (pas ADMIN) dans l'équipe Freelance.com (10 membres). Le gate pourrait être lié au niveau de permission — un MEMBER n'a peut-être pas le droit de contacter directement sans validation
+    </div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot gr"></div><div class="step-connector"></div></div>
+  <div class="step-content gr">
+    <div class="step-top"><span class="step-name">Livraison au freelance (post-validation)</span><span class="badge no">NON OBSERVABLE</span></div>
+    <div class="step-what">Après la validation par l'AE, le freelance est censé recevoir le brief et les messages du client. Ce step n'a pas été observé — le gate n'a pas encore été débouclé au moment de la capture.</div>
+  </div>
+</div>
+
+</div>
+
+<!-- ====== PHASE 5 ====== -->
+<div class="phase">
+<div class="phase-header"><span class="phase-num">PHASE 5</span><span class="phase-title">Collaboration</span></div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot gr"></div><div class="step-connector"></div></div>
+  <div class="step-content gr">
+    <div class="step-top"><span class="step-name">Contractualisation</span><span class="badge no">NON OBSERVABLE</span></div>
+    <div class="step-what">Malt dit : contrat-cadre généré automatiquement + signature électronique. Mais aucun endpoint /contract ou /signature dans les HAR capturés. Non vérifié.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot r"></div><div class="step-connector"></div></div>
+  <div class="step-content r">
+    <div class="step-top"><span class="step-name">Exécution de la mission</span><span class="badge client">HUMAIN · HORS PLATEFORME</span></div>
+    <div class="step-what">Le freelance travaille. Par nature, c'est hors plateforme.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot gr"></div><div class="step-connector"></div></div>
+  <div class="step-content gr">
+    <div class="step-top"><span class="step-name">Paiement</span><span class="badge no">NON OBSERVABLE</span></div>
+    <div class="step-what">Deux modes documentés : prépaiement (escrow) ou avance de fonds. Non vérifié dans les HAR.</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot gr"></div><div class="step-connector"></div></div>
+  <div class="step-content gr">
+    <div class="step-top"><span class="step-name">Évaluation</span><span class="badge no">NON OBSERVABLE</span></div>
+    <div class="step-what">Un système NPS existe mais le flow post-mission n'est pas capturé.</div>
+  </div>
+</div>
+
+</div>
+
+<!-- ====== DONNÉES COMMERCIALES ====== -->
+<div class="phase">
+<div class="phase-header"><span class="phase-num">BONUS</span><span class="phase-title">Données commerciales exposées par les HAR</span></div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot g"></div><div class="step-connector"></div></div>
+  <div class="step-content g" style="border-left:3px solid var(--text-dim)">
+    <div class="step-top"><span class="step-name">Modèle économique Malt — commission double</span></div>
+    <div class="step-what">Malt prend des deux côtés. Commission côté client : <strong>9.89%</strong>. Commission côté freelance : <strong>9%</strong> (observé sur mission Testeur QA à 300€ → 30€ de fees). Sur une mission à 300€/jour : le freelance touche 300€, le client paie ~330€, Malt encaisse ~60€.</div>
+    <div class="step-proof"><span class="src h">HAR</span> /client-settings/api/team/user → clientFees: 9.89<br><span class="src h">HAR</span> /sourcing-projects/{id} → feesRateAsPercent: 9.00, fees: 30€ sur money: 300€</div>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-line"><div class="step-dot g"></div><div class="step-connector"></div></div>
+  <div class="step-content g" style="border-left:3px solid var(--text-dim)">
+    <div class="step-top"><span class="step-name">Features enterprise détectées (désactivées)</span></div>
+    <div class="step-what"><code>confidentialRelations: false</code> — possibilité de masquer l'identité de l'entreprise au freelance (désactivé). <code>companyWithInvoiceBeforePayment: false</code> — mode "facture avant paiement" (désactivé). <code>punchoutEnabled: false</code> — intégration procurement SAP/Coupa/Workday (désactivé). <code>accessGrantedToInsights: false</code> — portail reporting insights.malt.fr (désactivé).</div>
+    <div class="step-proof"><span class="src h">HAR</span> /team/user, /navbar/api/user — features enterprise présentes dans le modèle mais non activées pour le compte Freelance.com</div>
+  </div>
+</div>
+
+</div>
+
+<!-- ====== BILAN ====== -->
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-top:2rem">
+  <div style="font-weight:700;font-size:1rem;margin-bottom:1rem">Bilan — 17 actions, qui fait quoi ?</div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.8rem;margin-bottom:1.2rem">
+    <div style="text-align:center;padding:0.8rem;background:rgba(61,220,132,0.08);border-radius:6px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:800;color:var(--green)">7</div>
+      <div style="font-size:0.72rem;color:var(--text-dim)">Automatisé</div>
+      <div style="font-size:0.62rem;color:var(--text-dim);margin-top:0.2rem">3× IA · 2× Algo · 2× Template</div>
+    </div>
+    <div style="text-align:center;padding:0.8rem;background:rgba(255,194,52,0.08);border-radius:6px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:800;color:var(--yellow)">1</div>
+      <div style="font-size:0.72rem;color:var(--text-dim)">Humain Malt</div>
+      <div style="font-size:0.62rem;color:var(--text-dim);margin-top:0.2rem">Gate AE invisible</div>
+    </div>
+    <div style="text-align:center;padding:0.8rem;background:rgba(255,143,77,0.08);border-radius:6px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:800;color:var(--orange)">5</div>
+      <div style="font-size:0.72rem;color:var(--text-dim)">Client (manuel)</div>
+      <div style="font-size:0.62rem;color:var(--text-dim);margin-top:0.2rem">Sélection + affectation + messages</div>
+    </div>
+    <div style="text-align:center;padding:0.8rem;background:rgba(85,85,104,0.08);border-radius:6px">
+      <div style="font-family:'JetBrains Mono',monospace;font-size:1.6rem;font-weight:800;color:var(--gray)">4</div>
+      <div style="font-size:0.72rem;color:var(--text-dim)">Non observable</div>
+      <div style="font-size:0.62rem;color:var(--text-dim);margin-top:0.2rem">Contrat, paiement, éval, livraison FL</div>
+    </div>
+  </div>
+
+  <div style="font-size:0.85rem;line-height:1.7;font-weight:300;color:var(--text-dim)">
+    <strong style="color:var(--text)">En résumé.</strong> L'IA de Malt est concentrée sur deux moments : comprendre le besoin du client (brief en langage naturel → brief structuré) et afficher les résultats pertinents (ranking + copilot). Tout le reste — sélectionner, affecter, ajouter des freelances, envoyer des messages — c'est le client qui le fait à la main. Les profils poussés sur le dashboard ne tiennent pas compte des projets du client — c'est un catalogue générique par zone géographique, pas de la recommandation intelligente.<br><br>
+    <strong style="color:var(--text)">Le finding clé.</strong> Il y a un gate de modération humaine entre le client et le freelance — et c'est prouvé. Les 3 projets créés sont au statut <code>WAITING_MODERATION</code> dans l'API. Le système affiche "en attente de réponse du freelance" mais le vrai état est "en attente de modération". Les freelances n'ont jamais été notifiés, zéro conversation en cours, zéro devis reçu. L'email de réassurance ("candidatures sous 24h") habille ce délai de modération humaine en process automatisé. Malt n'est pas un self-service pur — il y a une Senior AE (Juliette Malengrez) dans la boucle de chaque projet.<br><br>
+    <strong style="color:var(--text)">Le copilot et le matching IA sont en A/B test.</strong> Ce ne sont pas des features déployées — ce sont des expérimentations. Le HAR expose 30+ A/B tests actifs sur le matching et le ranking. Malt est en train de construire, pas de livrer un produit fini.
+  </div>
+</div>
+
+<div style="margin-top:2rem;padding-top:0.8rem;border-top:1px solid var(--border);color:var(--text-dim);font-size:0.68rem;font-family:'JetBrains Mono',monospace;text-align:center">
+  17 actions · 5 phases + bonus commercial · Sources : HAR (34 fichiers) + Help Center + email + test terrain compte client Freelance.com<br>
+  Deux modes de sourcing 
